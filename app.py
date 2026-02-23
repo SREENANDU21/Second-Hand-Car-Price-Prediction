@@ -2,8 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
-import matplotlib.pyplot as plt
-import seaborn as sns
+import os
 
 # Page Configuration
 st.set_page_config(page_title="Kerala Used Car Price Predictor", page_icon="🚗", layout="wide")
@@ -25,9 +24,20 @@ st.markdown("""
 # Load Model
 @st.cache_resource
 def load_model():
-    return joblib.load('car_price_model.pkl')
+    model_path = 'car_price_model.pkl'
+    if not os.path.exists(model_path):
+        st.error(f"Error: Model file '{model_path}' not found! Please ensure it is pushed to the repository.")
+        return None
+    try:
+        return joblib.load(model_path)
+    except Exception as e:
+        st.error(f"Error loading model: {e}")
+        return None
 
 model = load_model()
+
+if model is None:
+    st.stop()
 
 # Header
 st.title("🚗 Second-Hand Car Price Prediction - Kerala Market")
